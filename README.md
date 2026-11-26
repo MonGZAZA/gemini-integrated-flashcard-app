@@ -12,6 +12,13 @@
 
 > **Language focus:** The app interface is in English, with support for Thai educational levels, Thai input validation hints, and Thai-language AI explanations and grading feedback.
 
+
+### Gemini API change on December 1, 2026
+
+FlashEXPress currently requests `gemini-2.5-flash`. Starting December 1, 2026, Google will automatically route those requests to `gemini-3.5-flash-lite` at the replacement model’s rates, even if the app code stays unchanged. See [Google’s deprecation notice](https://aistudio.google.com/docs/deprecations#gemini-2.5-flash-models) and [migration guide](https://aistudio.google.com/docs/whats-new-gemini-3.6#migrate-to-gemini-3-5-flash-lite).
+
+**Known grading limitation:** If Gemini returns an API error or an unreadable grading response, an iOS notification quiz can record the answer as incorrect in the recap and count it as wrong. Treat the AI grading error message as an ungraded answer, even if the recap labels it incorrect.
+
 ---
 
 ## Features
