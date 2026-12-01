@@ -292,6 +292,12 @@ No markdown. No extra fields. No commentary outside the JSON.
         );
       }
 
+      if (decoded['is_correct'] is! bool ||
+          decoded['verdict'] != (decoded['is_correct'] == true ? 'ถูกต้อง' : 'ผิด') ||
+          [decoded['feedback'], decoded['ideal_answer']]
+              .any((value) => value is! String || value.trim().isEmpty)) {
+        throw const FormatException('Incomplete AI assessment');
+      }
       return AnswerEvaluation.fromJson(decoded);
     } catch (_) {
       throw StateError('AI grading unavailable. Please try again.');
