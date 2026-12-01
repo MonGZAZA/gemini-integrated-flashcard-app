@@ -11,8 +11,7 @@ class GeminiFlashcardService {
   GeminiFlashcardService._();
   static final GeminiFlashcardService instance = GeminiFlashcardService._();
 
-  // *** USE YOUR REAL KEY HERE (you already had this working) ***
-  static const String _apiKey = 'YOURGEMINIAPI';
+  static const String _apiKey = String.fromEnvironment('GEMINI_API_KEY');
 
   // Model id – same family you used in Python
   static const String _modelId = 'gemini-2.5-flash';
@@ -115,14 +114,14 @@ class GeminiFlashcardService {
     };
 
     final uri = Uri.parse(
-      'https://generativelanguage.googleapis.com/v1beta/models/$_modelId:generateContent?key=$_apiKey',
+      'https://generativelanguage.googleapis.com/v1beta/models/$_modelId:generateContent',
     );
 
     final resp = await http.post(
       uri,
-      headers: {'Content-Type': 'application/json; charset=utf-8'},
+      headers: {'Content-Type': 'application/json; charset=utf-8', 'x-goog-api-key': _apiKey},
       body: jsonEncode(body),
-    );
+    ).timeout(const Duration(seconds: 45));
 
     if (resp.statusCode != 200) {
       throw Exception(
@@ -249,14 +248,14 @@ No markdown. No extra fields. No commentary outside the JSON.
       };
 
       final uri = Uri.parse(
-        'https://generativelanguage.googleapis.com/v1beta/models/$_modelId:generateContent?key=$_apiKey',
+        'https://generativelanguage.googleapis.com/v1beta/models/$_modelId:generateContent',
       );
 
       final resp = await http.post(
         uri,
-        headers: {'Content-Type': 'application/json; charset=utf-8'},
+        headers: {'Content-Type': 'application/json; charset=utf-8', 'x-goog-api-key': _apiKey},
         body: jsonEncode(body),
-      );
+      ).timeout(const Duration(seconds: 45));
 
       if (resp.statusCode != 200) {
         throw Exception(
@@ -294,21 +293,8 @@ No markdown. No extra fields. No commentary outside the JSON.
       }
 
       return AnswerEvaluation.fromJson(decoded);
-    } catch (e, st) {
-      // 🔒 Do NOT let errors escape to callers anymore.
-      // This prevents "Failed to parse grading JSON" and "missing content parts"
-      // from breaking the app. Callers still get a valid AnswerEvaluation.
-      print(
-        '[GeminiFlashcardService.gradeAnswer] Error during grading: $e',
-      );
-      print(st);
-
-      return AnswerEvaluation(
-        isCorrect: false,
-        verdict: 'ผิด',
-        feedback: 'เกิดข้อผิดพลาดในการตรวจคำตอบด้วย AI.',
-        idealAnswer: correctAnswer,
-      );
+    } catch (_) {
+      throw StateError('AI grading unavailable. Please try again.');
     }
   }
 

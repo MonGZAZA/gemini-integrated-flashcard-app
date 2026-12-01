@@ -17,7 +17,7 @@
 
 FlashEXPress currently requests `gemini-2.5-flash`. Starting December 1, 2026, Google will automatically route those requests to `gemini-3.5-flash-lite` at the replacement model’s rates, even if the app code stays unchanged. See [Google’s deprecation notice](https://aistudio.google.com/docs/deprecations#gemini-2.5-flash-models) and [migration guide](https://aistudio.google.com/docs/whats-new-gemini-3.6#migrate-to-gemini-3-5-flash-lite).
 
-**Known grading limitation:** If Gemini returns an API error or an unreadable grading response, an iOS notification quiz can record the answer as incorrect in the recap and count it as wrong. Treat the AI grading error message as an ungraded answer, even if the recap labels it incorrect.
+If AI grading is unavailable, the notification reply is left ungraded and does not change study statistics.
 
 ---
 
@@ -79,17 +79,11 @@ Although Flutter's default platform directories are present in the repository, f
    cd ios && pod install && cd ..
    ```
 
-4. **Configure your Gemini API key (required before running):**
-   Open [`lib/services/gemini_flashcard_service.dart`](lib/services/gemini_flashcard_service.dart) and replace the placeholder `'YOURGEMINIAPI'` with your API key:
-   ```dart
-   static const String _apiKey = 'YOUR_GEMINI_API_KEY';
-   ```
-   > **Security warning:** Do **not** commit your real API key to version control. Consider switching to `--dart-define` or a gitignored `.env` setup before sharing builds or pushing commits.
-
-5. **Run the app:**
+4. **Run a personal development build with your Gemini key:**
    ```sh
-   flutter run
+   flutter run --dart-define=GEMINI_API_KEY=YOUR_KEY
    ```
+   This embeds the key in the application. For a distributed build, keep shared credentials on a backend.
 
 ---
 
@@ -145,7 +139,6 @@ lib/
   - Connect `SpacedEngine` to study sessions and scheduled notifications.
   - Add edit/delete support for cards and decks.
   - Add Android notification setup and permissions.
-  - Move the Gemini API key out of source code (`--dart-define` / `.env`).
 
 ---
 

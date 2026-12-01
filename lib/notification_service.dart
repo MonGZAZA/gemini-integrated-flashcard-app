@@ -564,35 +564,8 @@ Future<void> reloadQuizHistoryFromStorage() async {
         '[NotificationService.handleNotificationResponse] Error during Gemini grading (source=$source): $e',
       );
 
-      // Still show something on HomePage even if AI failed
-      final fallbackEval = AnswerEvaluation(
-        isCorrect: false,
-        verdict: 'ผิด',
-        feedback: 'เกิดข้อผิดพลาดในการตรวจคำตอบด้วย AI.',
-        idealAnswer: correctAnswer,
-      );
-
-      final result = NotificationQuizResult(
-        question: question,
-        userAnswer: userAnswer,
-        eval: fallbackEval,
-        createdAt: DateTime.now(),
-      );
-
-      lastQuizResult.value = result;
-
-      final List<NotificationQuizResult> newHistory =
-          List<NotificationQuizResult>.from(quizHistory.value)..add(result);
-      if (newHistory.length > 20) {
-        newHistory.removeAt(0);
-      }
-      quizHistory.value = newHistory;
-
-      await _saveQuizHistoryToStorage();
-
-      debugPrint(
-        '[NotificationService.handleNotificationResponse] lastQuizResult & quizHistory updated with fallback eval (len=${quizHistory.value.length}, source=$source).',
-      );
+      // An unavailable assessment must not change the learner's history or score.
+      return;
     }
   }
 }
